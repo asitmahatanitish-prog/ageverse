@@ -1681,12 +1681,16 @@ body {
 }
 
 
-/* DESKTOP SIDEBAR TOGGLE */
+
+/* =========================================
+   AGEVERSE - DESKTOP SIDEBAR TOGGLE
+========================================= */
+
 .sidebar-toggle {
   display: none;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 761px) {
 
   .sidebar-toggle {
     display: inline-flex;
@@ -1695,10 +1699,10 @@ body {
     width: 42px;
     height: 42px;
     margin-right: 15px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: #192640;
-    color: #ffffff;
+    background: var(--surface);
+    color: var(--text);
     font-size: 22px;
     cursor: pointer;
     flex-shrink: 0;
@@ -1707,16 +1711,20 @@ body {
   .sidebar {
     transition:
       width 0.3s ease,
-      min-width 0.3s ease,
-      flex-basis 0.3s ease,
       padding 0.3s ease,
       opacity 0.2s ease;
   }
 
+  #appPage .main-content {
+    transition:
+      width 0.3s ease,
+      margin-left 0.3s ease;
+  }
+
+  /* COLLAPSED SIDEBAR */
+
   #appPage.sidebar-collapsed .sidebar {
     width: 0 !important;
-    min-width: 0 !important;
-    flex-basis: 0 !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
     overflow: hidden;
@@ -1725,14 +1733,23 @@ body {
     pointer-events: none;
   }
 
-  #appPage .main-content {
-    min-width: 0;
-    flex: 1;
-    transition: width 0.3s ease;
-  }
+  /* EXPAND MAIN CONTENT */
 
   #appPage.sidebar-collapsed .main-content {
     width: 100%;
+    max-width: none;
+    margin-left: 0;
+    flex: 1;
   }
 
+  /* FOOTER AND SEO */
+
+  body.sidebar-is-collapsed .site-footer,
+  body.sidebar-is-collapsed .seo-content {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
 }
+
+
