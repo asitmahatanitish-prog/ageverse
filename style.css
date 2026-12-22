@@ -1477,3 +1477,78 @@ button:disabled {
 
 }
 
+
+/* =====================================
+   AGEVERSE - LIGHTWEIGHT PREMIUM THEME
+   Optimized for Mobile & Desktop
+===================================== */
+
+body {
+  background-color: #eef2ff;
+
+  background-image:
+    radial-gradient(
+      circle at 80% 15%,
+      rgba(150, 110, 240, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 10% 85%,
+      rgba(80, 110, 245, 0.12),
+      transparent 35%
+    );
+
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: scroll;
+}
+
+/* Dark Theme */
+[data-theme="dark"] body {
+  background-color: #0a1020;
+
+  background-image:
+    radial-gradient(
+      circle at 80% 15%,
+      rgba(140, 100, 240, 0.13),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 10% 85%,
+      rgba(70, 100, 240, 0.12),
+      transparent 35%
+    );
+}
+
+/* Premium Hourglass Hero */
+.hero-card {
+  background:
+    linear-gradient(
+      110deg,
+      rgba(24, 45, 110, 0.96),
+      rgba(82, 108, 245, 0.94),
+      rgba(149, 107, 233, 0.94)
+    );
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* Mobile Optimization */
+@media (max-width: 760px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .hero-card {
+    background:
+      linear-gradient(
+        120deg,
+        #20377d,
+        #526cf5,
+        #956be9
+      );
+  }
+}
+
+
