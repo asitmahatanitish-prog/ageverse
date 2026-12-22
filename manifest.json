@@ -1,14 +1,19 @@
+
 {
-  "name": "Ageverse - Age Calculator 2026",
+  "id": "./",
+  "name": "Ageverse - Age Calculator",
   "short_name": "Ageverse",
-  "description": "Calculate your exact age with Ageverse.",
+  "description": "Calculate your exact age in years, months, days, hours and seconds with Ageverse.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#101a35",
-  "theme_color": "#101a35",
-  "categories": ["utilities", "lifestyle"],
+  "orientation": "any",
+  "background_color": "#f4f6fc",
+  "theme_color": "#586cf6",
+  "categories": [
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
@@ -21,7 +26,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
-
