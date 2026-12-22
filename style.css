@@ -1,39 +1,50 @@
 
-/* =========================================
-   AGEVERSE — PREMIUM UI DESIGN 2026
-========================================= */
+/* =====================================================
+   AGEVERSE — PREMIUM RESPONSIVE DESIGN
+   Version: 3.0 | 2026
+   Mobile | Tablet | Desktop
+===================================================== */
 
+/* 1. ROOT VARIABLES */
 :root {
   color-scheme: light;
-  --bg: #f4f6fc;
+
+  --bg: #f3f5fc;
   --surface: #ffffff;
   --surface-2: #f8f9ff;
   --text: #17213c;
-  --muted: #77829a;
-  --primary: #586cf6;
-  --primary-dark: #4054db;
-  --purple: #9666ed;
-  --border: #e6eaf3;
-  --shadow: 0 12px 35px rgba(35, 48, 100, .07);
-  --shadow-hover: 0 18px 40px rgba(50, 65, 140, .13);
+  --muted: #59647a;
+  --primary: #5268ee;
+  --primary-dark: #354acb;
+  --purple: #9466eb;
+  --border: #e3e8f3;
+
+  --shadow: 0 10px 30px rgba(35, 48, 100, .07);
+  --shadow-hover: 0 16px 38px rgba(50, 65, 140, .13);
+
   --radius: 20px;
+  --sidebar-width: 250px;
 }
 
+/* 2. DARK THEME */
 [data-theme="dark"] {
   color-scheme: dark;
+
   --bg: #0a1020;
   --surface: #131e35;
   --surface-2: #192640;
   --text: #f0f3ff;
-  --muted: #a0acc5;
-  --primary: #8293ff;
-  --primary-dark: #6578f5;
-  --purple: #ae82ff;
-  --border: #273550;
-  --shadow: 0 12px 35px rgba(0, 0, 0, .22);
-  --shadow-hover: 0 18px 40px rgba(0, 0, 0, .35);
+  --muted: #c1cbe0;
+  --primary: #aab7ff;
+  --primary-dark: #c0caff;
+  --purple: #bd98ff;
+  --border: #293650;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, .20);
+  --shadow-hover: 0 16px 38px rgba(0, 0, 0, .35);
 }
 
+/* 3. RESET */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -43,22 +54,39 @@
 html {
   width: 100%;
   min-height: 100%;
-  overflow-x: hidden;
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   overflow-x: hidden;
+
   font-family: Inter, "Segoe UI", Arial, sans-serif;
-  background: var(--bg);
+
+  background:
+    radial-gradient(
+      circle at 85% 10%,
+      rgba(150, 110, 240, .10),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 10% 85%,
+      rgba(80, 110, 245, .09),
+      transparent 35%
+    ),
+    var(--bg);
+
   color: var(--text);
-  transition: background .25s, color .25s;
+
   -webkit-font-smoothing: antialiased;
+  transition: background .25s ease, color .25s ease;
 }
 
-button, input {
+button,
+input {
   font: inherit;
 }
 
@@ -71,30 +99,40 @@ img {
   max-width: 100%;
 }
 
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .hidden {
   display: none !important;
 }
 
+.page-root {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 button:focus-visible,
 input:focus-visible,
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* =========================================
-   LOADER
-========================================= */
+/* 4. LOADER */
 
 .loader-screen {
   position: fixed;
   inset: 0;
   z-index: 1000;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
+
   background: var(--bg);
 }
 
@@ -102,13 +140,22 @@ a:focus-visible {
 .brand-logo {
   width: 49px;
   height: 49px;
+
   display: grid;
   place-items: center;
+
   border-radius: 16px;
-  background: linear-gradient(135deg, #526cf5, #a16aef);
+
+  background: linear-gradient(
+    135deg,
+    #526cf5,
+    #a16aef
+  );
+
   color: #fff;
   font-size: 20px;
   font-weight: 900;
+
   box-shadow: 0 9px 26px #526cf555;
 }
 
@@ -120,43 +167,62 @@ a:focus-visible {
 .spinner {
   width: 29px;
   height: 29px;
+
   border: 3px solid var(--border);
   border-top-color: var(--primary);
+
   border-radius: 50%;
+
   animation: spin .8s linear infinite;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* =========================================
-   LOGIN AND AUTHENTICATION
-========================================= */
+/* 5. AUTHENTICATION / LOGIN */
 
 .auth-page {
   min-height: 100vh;
   min-height: 100svh;
+
   display: grid;
   place-items: center;
-  padding: 24px;
+
   position: relative;
   overflow: hidden;
+
+  padding: 24px;
+
   background:
-    radial-gradient(circle at 10% 15%, #657bff25, transparent 35%),
-    radial-gradient(circle at 90% 85%, #a66aff25, transparent 35%),
+    radial-gradient(
+      circle at 10% 15%,
+      #657bff25,
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 90% 85%,
+      #a66aff25,
+      transparent 35%
+    ),
     var(--bg);
 }
 
 .auth-card {
   width: 100%;
   max-width: 440px;
+
   padding: 42px 34px;
+
   position: relative;
   z-index: 1;
+
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 27px;
+
   box-shadow: var(--shadow-hover);
 }
 
@@ -167,7 +233,9 @@ a:focus-visible {
 .eyebrow {
   display: block;
   margin-bottom: 10px;
-  color: var(--primary);
+
+  color: var(--primary-dark);
+
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 2px;
@@ -176,14 +244,19 @@ a:focus-visible {
 
 .auth-card h1 {
   margin: 15px 0;
+
   font-size: clamp(32px, 8vw, 45px);
   line-height: 1.15;
   letter-spacing: -1.5px;
 }
 
-.auth-card h1 span,
-.hero-card h1 span {
-  color: #9b9fff;
+.auth-card h1 span {
+  color: #5142c8;
+}
+
+.auth-card .muted,
+.auth-card .small-note {
+  color: var(--muted);
 }
 
 .muted {
@@ -194,24 +267,31 @@ a:focus-visible {
 .small-note {
   margin-top: 22px;
   text-align: center;
-  color: var(--muted);
   font-size: 11px;
 }
+
+/* 6. GOOGLE LOGIN */
 
 .google-btn {
   width: 100%;
   min-height: 53px;
+
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+
   margin-top: 30px;
   padding: 14px;
+
   border: 1px solid var(--border);
   border-radius: 14px;
+
   background: var(--surface-2);
   color: var(--text);
+
   font-weight: 750;
+
   transition: .2s ease;
 }
 
@@ -220,28 +300,36 @@ a:focus-visible {
   transform: translateY(-2px);
 }
 
-.google-icon {
-  font-size: 22px;
-  font-weight: 900;
-  color: #4285f4;
+.google-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
 }
 
-/* =========================================
-   INPUTS AND BUTTONS
-========================================= */
+.google-icon {
+  color: #4285f4;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* 7. INPUTS */
 
 .auth-card input,
 .calculator-card input,
 .profile-field input {
   width: 100%;
   min-height: 49px;
+
   margin-top: 12px;
   padding: 14px 16px;
+
   border: 1px solid var(--border);
   border-radius: 13px;
+
   outline: none;
+
   background: var(--surface-2);
   color: var(--text);
+
   transition: border .2s, box-shadow .2s;
 }
 
@@ -249,20 +337,50 @@ a:focus-visible {
 .calculator-card input:focus,
 .profile-field input:focus {
   border-color: var(--primary);
+
   box-shadow: 0 0 0 4px #586cf51c;
 }
+
+.auth-card label,
+.calculator-card label,
+.profile-field label {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+input[type="date"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] input[type="date"] {
+  color-scheme: dark;
+}
+
+/* 8. PRIMARY BUTTON */
 
 .primary-btn {
   width: 100%;
   min-height: 51px;
+
   margin-top: 18px;
   padding: 14px 19px;
+
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(120deg, #526cf5, #9569ed);
-  color: white;
+
+  background: linear-gradient(
+    120deg,
+    #526cf5,
+    #9569ed
+  );
+
+  color: #fff;
   font-weight: 800;
+
   box-shadow: 0 8px 22px #526cf535;
+
   transition: transform .2s, box-shadow .2s;
 }
 
@@ -287,40 +405,48 @@ a:focus-visible {
 .error-text {
   min-height: 14px;
   margin-top: 11px;
+
   color: #e65c6a;
+
   font-size: 12px;
   line-height: 1.5;
 }
 
-/* =========================================
-   MAIN APPLICATION
-========================================= */
+/* 9. MAIN APPLICATION */
 
 .app-shell {
   min-height: 100vh;
   min-height: 100svh;
 }
 
-/* =========================================
-   SIDEBAR
-========================================= */
+/* 10. SIDEBAR */
 
 .sidebar {
-  width: 250px;
+  width: var(--sidebar-width);
+
   position: fixed;
   inset: 0 auto 0 0;
-  z-index: 20;
+  z-index: 100;
+
   display: flex;
   flex-direction: column;
+
   padding: 30px 19px;
+
   background: var(--surface);
   border-right: 1px solid var(--border);
+
+  transition:
+    width .3s ease,
+    padding .3s ease,
+    opacity .2s ease;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+
   margin-bottom: 55px;
 }
 
@@ -332,6 +458,7 @@ a:focus-visible {
 .brand small {
   display: block;
   margin-top: 4px;
+
   color: var(--muted);
   font-size: 9px;
   letter-spacing: 1.4px;
@@ -339,7 +466,9 @@ a:focus-visible {
 
 .nav-label {
   margin: 10px 12px 15px;
+
   color: var(--muted);
+
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -348,17 +477,23 @@ a:focus-visible {
 .nav-btn {
   width: 100%;
   min-height: 48px;
+
   display: flex;
   align-items: center;
   gap: 12px;
+
   margin-bottom: 9px;
   padding: 13px 15px;
+
   border: 0;
   border-radius: 13px;
+
   background: transparent;
   color: var(--muted);
+
   font-weight: 700;
   text-align: left;
+
   transition: .2s ease;
 }
 
@@ -372,7 +507,12 @@ a:focus-visible {
 }
 
 .nav-btn.active {
-  background: linear-gradient(110deg, #526cf51d, #9666ed15);
+  background: linear-gradient(
+    110deg,
+    #526cf51d,
+    #9666ed15
+  );
+
   color: var(--primary);
 }
 
@@ -386,27 +526,39 @@ a:focus-visible {
   font-size: 10px;
 }
 
-/* =========================================
-   MAIN CONTENT AND HEADER
-========================================= */
+/* 11. MAIN CONTENT */
 
 .main-content {
-  width: calc(100% - 250px);
+  width: calc(100% - var(--sidebar-width));
   max-width: 1600px;
   min-height: 100vh;
-  margin-left: 250px;
+
+  margin-left: var(--sidebar-width);
   padding: 38px 6%;
+
+  transition:
+    width .3s ease,
+    margin-left .3s ease;
 }
+
+/* 12. HEADER */
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
+
   margin-bottom: 32px;
 }
 
+.topbar > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
 .topbar h2 {
+  color: var(--text);
   font-size: 24px;
   font-weight: 850;
   letter-spacing: -.5px;
@@ -422,10 +574,14 @@ a:focus-visible {
 .avatar-btn {
   width: 45px;
   height: 45px;
+  flex-shrink: 0;
+
   border: 1px solid var(--border);
   border-radius: 14px;
+
   background: var(--surface);
   color: var(--text);
+
   transition: .2s ease;
 }
 
@@ -437,61 +593,127 @@ a:focus-visible {
 
 .avatar-btn {
   border: 0;
-  background: linear-gradient(135deg, #526cf5, #a46df1);
+
+  background: linear-gradient(
+    135deg,
+    #526cf5,
+    #a46df1
+  );
+
   color: white;
   font-weight: 900;
 }
 
-
-/* HEADER GOOGLE LOGIN BUTTON */
+/* 13. HEADER GOOGLE BUTTON */
 
 .top-google-btn {
+  width: auto;
   min-height: 45px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
+
+  margin: 0;
   padding: 0 16px;
+
   border: 1px solid var(--border);
   border-radius: 13px;
+
   background: var(--surface);
   color: var(--text);
+
   font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
-  transition: .2s ease;
-}
-
-.top-google-btn:hover {
-  border-color: var(--primary);
-  background: var(--surface-2);
-  transform: translateY(-2px);
-}
-
-.top-google-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
 }
 
 .top-google-btn .google-icon {
   font-size: 19px;
 }
 
+.top-google-btn:hover {
+  background: var(--surface-2);
+}
 
-/* =========================================
-   HERO CARD
-========================================= */
+/* 14. SIDEBAR TOGGLE */
+
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  margin-right: 5px;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font-size: 22px;
+}
+
+.sidebar-toggle:hover {
+  color: var(--primary);
+  background: var(--surface-2);
+}
+
+/* COLLAPSED SIDEBAR */
+
+#appPage.sidebar-collapsed .sidebar {
+  width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+
+  border: none;
+}
+
+#appPage.sidebar-collapsed .main-content {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+}
+
+body.sidebar-is-collapsed .site-footer,
+body.sidebar-is-collapsed .seo-content {
+  width: 100%;
+  margin-left: 0;
+}
+
+/* 15. HERO CARD */
 
 .hero-card {
   min-height: 235px;
+
   position: relative;
+
   display: flex;
   align-items: center;
+
   overflow: hidden;
   padding: 40px;
+
   border-radius: 25px;
-  background: linear-gradient(115deg, #20377d, #526cf5 62%, #956be9);
+
+  background: linear-gradient(
+    115deg,
+    #20377d,
+    #526cf5 62%,
+    #956be9
+  );
+
   color: white;
+
   box-shadow: 0 17px 38px #526cf533;
 }
 
@@ -502,6 +724,7 @@ a:focus-visible {
 
 .hero-tag {
   color: #e0e5ff;
+
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 2px;
@@ -509,9 +732,14 @@ a:focus-visible {
 
 .hero-card h1 {
   margin: 17px 0 12px;
+
   font-size: clamp(31px, 5vw, 47px);
   line-height: 1.15;
   letter-spacing: -1.5px;
+}
+
+.hero-card h1 span {
+  color: #bfc4ff;
 }
 
 .hero-card p {
@@ -523,60 +751,54 @@ a:focus-visible {
   position: absolute;
   top: 30px;
   right: 8%;
+
   font-size: 105px;
   opacity: .2;
+
   transform: rotate(-15deg);
   pointer-events: none;
 }
 
-/* =========================================
-   SECTION HEADINGS
-========================================= */
+/* 16. SECTION HEADINGS */
 
 .section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   margin: 37px 0 19px;
 }
 
 .section-heading h2 {
+  color: var(--text);
   font-size: 22px;
   font-weight: 850;
   letter-spacing: -.5px;
 }
 
-/* =========================================
-   CALCULATOR CARD
-========================================= */
+/* 17. CALCULATOR */
 
 .calculator-card,
 .profile-card {
   padding: 27px;
+
   border: 1px solid var(--border);
   border-radius: var(--radius);
+
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-.calculator-card label,
-.profile-field label {
-  display: block;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 800;
-}
-
 .input-hint {
   margin-top: 9px;
+
   color: var(--muted);
+
   font-size: 11px;
   line-height: 1.6;
 }
 
-/* =========================================
-   RESULTS
-========================================= */
+/* 18. RESULTS */
 
 .results {
   animation: appear .4s ease;
@@ -587,18 +809,29 @@ a:focus-visible {
     opacity: 0;
     transform: translateY(13px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
+/* 19. MAIN AGE CARD */
+
 .age-main-card {
   padding: 34px 20px;
+
   border-radius: 22px;
-  background: linear-gradient(120deg, #263d89, #6178f8);
+
+  background: linear-gradient(
+    120deg,
+    #263d89,
+    #6178f8
+  );
+
   color: white;
   text-align: center;
+
   box-shadow: 0 13px 30px #526cf530;
 }
 
@@ -612,6 +845,7 @@ a:focus-visible {
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
+
   margin: 12px 0;
 }
 
@@ -632,24 +866,27 @@ a:focus-visible {
   font-size: 13px;
 }
 
-/* =========================================
-   STATISTICS
-========================================= */
+/* 20. STATISTICS GRID */
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+
   gap: 14px;
   margin-top: 17px;
 }
 
 .stat-card {
   min-width: 0;
+
   padding: 21px 15px;
+
   border: 1px solid var(--border);
   border-radius: 17px;
+
   background: var(--surface);
   box-shadow: var(--shadow);
+
   transition: transform .2s, box-shadow .2s;
 }
 
@@ -660,7 +897,9 @@ a:focus-visible {
 
 .stat-card span {
   display: block;
+
   color: var(--muted);
+
   font-size: 9px;
   font-weight: 850;
   letter-spacing: 1.3px;
@@ -668,25 +907,29 @@ a:focus-visible {
 
 .stat-card strong {
   display: block;
+
   margin-top: 11px;
   overflow-wrap: anywhere;
+
   color: var(--text);
+
   font-size: clamp(18px, 3vw, 26px);
   font-weight: 850;
 }
 
-/* =========================================
-   BIRTHDAY CARDS
-========================================= */
+/* 21. BIRTHDAY CARDS */
 
 .birthday-card {
   display: flex;
   align-items: center;
   gap: 17px;
+
   margin-top: 15px;
   padding: 21px;
+
   border: 1px solid var(--border);
   border-radius: 18px;
+
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -695,15 +938,26 @@ a:focus-visible {
   width: 51px;
   height: 51px;
   flex-shrink: 0;
+
   display: grid;
   place-items: center;
+
   border-radius: 16px;
-  background: linear-gradient(135deg, #526cf51c, #9666ed1c);
+
+  background: linear-gradient(
+    135deg,
+    #526cf51c,
+    #9666ed1c
+  );
+
   font-size: 24px;
 }
 
 .birthday-card h3 {
   margin: 4px 0;
+
+  color: var(--text);
+
   font-size: 18px;
   font-weight: 850;
 }
@@ -714,20 +968,125 @@ a:focus-visible {
   line-height: 1.6;
 }
 
-#birthdayNotifyBtn {
-  min-height: 42px;
-  padding: 10px 13px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 750;
+/* 22. BIRTHDAY NOTIFICATION */
+
+.notification-card {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+
+  padding: 25px;
+  margin: 25px 0;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(130, 140, 255, .25);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    135deg,
+    #17264c,
+    #252d68,
+    #493b87
+  );
+
+  color: #fff;
+
+  box-shadow: 0 15px 35px rgba(20, 30, 90, .25);
 }
 
-/* =========================================
-   PROFILE
-========================================= */
+.notification-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, .14);
+
+  font-size: 28px;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-label {
+  color: #b8c1ff;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.notification-content h3 {
+  margin: 9px 0;
+
+  color: #fff;
+  font-size: 22px;
+}
+
+.notification-content p {
+  color: #d0d7f0;
+
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.notification-enable-btn {
+  width: 100%;
+  max-width: 280px;
+  min-height: 54px;
+
+  margin-top: 12px;
+  padding: 12px 18px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border: 0;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    100deg,
+    #536cff,
+    #9564ef
+  );
+
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+.notification-enable-btn:hover {
+  transform: translateY(-2px);
+}
+
+.notification-enable-btn:active {
+  transform: scale(.98);
+}
+
+.notification-arrow {
+  font-size: 23px;
+}
+
+.notification-status {
+  margin-top: 12px;
+  font-size: 12px !important;
+  overflow-wrap: anywhere;
+}
+
+/* 23. PROFILE */
 
 .profile-card {
   width: 100%;
@@ -738,16 +1097,22 @@ a:focus-visible {
 .profile-photo {
   width: 105px;
   height: 105px;
+
   display: block;
+
   margin: 0 auto 15px;
+
   border: 4px solid #526cf533;
   border-radius: 50%;
+
   object-fit: cover;
   background: var(--surface-2);
 }
 
 .profile-card h2 {
   margin-top: 15px;
+
+  color: var(--text);
   font-size: 23px;
 }
 
@@ -765,12 +1130,16 @@ a:focus-visible {
 .profile-card .logout-btn {
   width: 100%;
   min-height: 48px;
+
   margin-top: 14px;
   padding: 13px;
+
   border: 1px solid #e65c6a55;
   border-radius: 13px;
+
   background: transparent;
   color: #e65c6a;
+
   font-weight: 800;
   transition: .2s ease;
 }
@@ -779,65 +1148,286 @@ a:focus-visible {
   background: #e65c6a12;
 }
 
-/* =========================================
-   FOOTER
-========================================= */
+/* 24. SEO CONTENT */
 
-footer {
-  padding: 35px 0 20px;
-  color: var(--muted);
-  font-size: 11px;
-}
+.seo-content {
+  width: 100%;
+  max-width: 900px;
 
-footer h2 {
-  margin-bottom: 8px;
+  margin: 40px auto;
+  padding: 25px 20px;
+
   color: var(--text);
-  font-size: 22px;
 }
 
-footer nav a {
-  color: var(--primary);
-  font-weight: 650;
+.seo-content h2 {
+  margin: 24px 0 10px;
+
+  color: var(--text);
+
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.seo-content p,
+.seo-content li {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.seo-content ul {
+  padding-left: 22px;
+  margin-top: 12px;
+}
+
+.seo-content li {
+  margin-bottom: 7px;
+}
+
+/* 25. FAQ */
+
+.faq-section {
+  margin-top: 35px;
+}
+
+.faq-item {
+  margin: 16px 0;
+  padding: 18px;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  background: var(--surface);
+
+  transition: background .2s, border-color .2s;
+}
+
+.faq-item summary {
+  color: var(--primary-dark);
+
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+
+  cursor: pointer;
+}
+
+.faq-item p {
+  margin: 14px 0 0;
+
+  color: var(--text);
+
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.faq-item:hover {
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .faq-item summary {
+  color: #bfccff;
+}
+
+/* 26. EXPLORE SECTION */
+
+.explore-section {
+  margin-top: 30px;
+  padding: 25px;
+
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
+  background: var(--surface);
+}
+
+.explore-section h2 {
+  margin-bottom: 12px;
+}
+
+.explore-section p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.explore-section ul {
+  padding-left: 22px;
+  margin-top: 15px;
+}
+
+.explore-section li {
+  margin-bottom: 10px;
+}
+
+.explore-section a {
+  color: var(--primary-dark);
   text-decoration: none;
 }
 
-footer nav a:hover {
+.explore-section a:hover {
   text-decoration: underline;
 }
 
-/* =========================================
-   TABLET
-========================================= */
+/* 27. FOOTER */
 
-@media (max-width: 1000px) {
-  .sidebar {
-    width: 220px;
+.site-footer {
+  width: 100%;
+
+  margin-top: 35px;
+  padding: 35px 18px 22px;
+
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+
+  text-align: center;
+}
+
+.footer-inner {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.footer-logo {
+  display: inline-block;
+
+  color: var(--primary-dark);
+
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: .5px;
+
+  text-decoration: none;
+}
+
+.footer-logo:hover {
+  opacity: .8;
+}
+
+.footer-tagline {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px 22px;
+  margin: 22px 0;
+}
+
+.footer-links a {
+  color: var(--primary-dark);
+
+  font-size: 14px;
+  font-weight: 650;
+
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-email {
+  margin: 15px 0;
+
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer-email a {
+  color: var(--primary-dark);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.footer-email a:hover {
+  text-decoration: underline;
+}
+
+.footer-copyright {
+  margin-top: 20px;
+  padding-top: 17px;
+
+  border-top: 1px solid var(--border);
+
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 28. DESKTOP FOOTER AND SEO ALIGNMENT */
+
+@media (min-width: 761px) {
+  .site-footer,
+  .seo-content {
+    width: calc(100% - var(--sidebar-width));
+    max-width: none;
+
+    margin-left: var(--sidebar-width);
+    margin-right: 0;
+
+    box-sizing: border-box;
   }
 
-  .main-content {
-    width: calc(100% - 220px);
-    margin-left: 220px;
-    padding-right: 4%;
-    padding-left: 4%;
+  .seo-content {
+    padding: 25px clamp(20px, 5vw, 70px);
+  }
+
+  .site-footer {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  body.sidebar-is-collapsed .site-footer,
+  body.sidebar-is-collapsed .seo-content {
+    width: 100%;
+    margin-left: 0;
   }
 }
 
-/* =========================================
-   MOBILE
-========================================= */
+/* 29. TABLET */
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  :root {
+    --sidebar-width: 220px;
+  }
+
+  .main-content {
+    padding: 30px 4%;
+  }
+
+  .hero-card {
+    min-height: 220px;
+    padding: 30px;
+  }
+}
+
+/* 30. MOBILE */
 
 @media (max-width: 760px) {
+
+  /* Bottom navigation */
+
   .sidebar {
     width: 100%;
     height: calc(68px + env(safe-area-inset-bottom));
+
     position: fixed;
     inset: auto 0 0;
+
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-around;
+
     gap: 6px;
+
     padding: 5px 12px env(safe-area-inset-bottom);
+
     background: var(--surface);
     border-top: 1px solid var(--border);
     border-right: 0;
@@ -845,11 +1435,6 @@ footer nav a:hover {
 
   .brand,
   .nav-label,
-  .sidebar-bottom p,
-  #sideTheme {
-    display: none;
-  }
-
   .sidebar-bottom {
     display: none;
   }
@@ -858,29 +1443,42 @@ footer nav a:hover {
     width: auto;
     min-width: 105px;
     min-height: 50px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     gap: 3px;
     margin: 0;
     padding: 6px 10px;
+
     font-size: 11px;
     text-align: center;
   }
 
   .nav-btn span {
-    margin: 0;
     font-size: 19px;
   }
 
+  /* Main area */
+
   .main-content {
     width: 100%;
+    max-width: none;
+
     margin-left: 0;
-    padding: 23px 16px calc(92px + env(safe-area-inset-bottom));
+
+    padding:
+      23px
+      16px
+      calc(95px + env(safe-area-inset-bottom));
   }
 
+  /* Header */
+
   .topbar {
+    flex-wrap: wrap;
     margin-bottom: 24px;
   }
 
@@ -888,9 +1486,42 @@ footer nav a:hover {
     font-size: 20px;
   }
 
+  .top-actions {
+    gap: 7px;
+  }
+
+  .top-google-btn {
+    min-height: 40px;
+    padding: 0 10px;
+
+    gap: 6px;
+
+    border-radius: 11px;
+    font-size: 11px;
+  }
+
+  .top-google-btn .google-icon {
+    font-size: 17px;
+  }
+
+  .icon-btn,
+  .avatar-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  /* Hero */
+
   .hero-card {
+    width: 100%;
     min-height: 210px;
+
     padding: 27px 23px;
+
     border-radius: 21px;
   }
 
@@ -904,6 +1535,8 @@ footer nav a:hover {
     font-size: 75px;
   }
 
+  /* Headings */
+
   .section-heading {
     margin: 30px 0 16px;
   }
@@ -912,11 +1545,15 @@ footer nav a:hover {
     font-size: 20px;
   }
 
+  /* Cards */
+
   .calculator-card,
   .profile-card {
     padding: 21px;
     border-radius: 17px;
   }
+
+  /* Statistics */
 
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -927,24 +1564,69 @@ footer nav a:hover {
     padding: 17px 12px;
   }
 
+  /* Birthday */
+
   .birthday-card {
     flex-wrap: wrap;
     padding: 17px;
   }
 
+  .notification-card {
+    padding: 19px;
+    gap: 13px;
+  }
+
+  .notification-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+  }
+
+  .notification-content h3 {
+    font-size: 19px;
+  }
+
+  /* Auth */
+
   .auth-card {
     padding: 32px 24px;
   }
+
+  /* Footer */
+
+  .site-footer {
+    padding: 28px 15px 18px;
+  }
+
+  .footer-links {
+    gap: 14px 18px;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+  }
+
+  .footer-email {
+    font-size: 12px;
+  }
+
+  .seo-content {
+    margin: 25px auto;
+    padding: 20px 16px;
+  }
+
+  .explore-section {
+    padding: 18px 12px;
+  }
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* 31. SMALL MOBILE */
 
 @media (max-width: 380px) {
+
   .main-content {
-    padding-right: 12px;
     padding-left: 12px;
+    padding-right: 12px;
   }
 
   .hero-card {
@@ -966,13 +1648,35 @@ footer nav a:hover {
   .nav-btn {
     min-width: 90px;
   }
+
+  .top-actions {
+    gap: 5px;
+  }
+
+  .top-google-btn {
+    padding: 0 7px;
+    font-size: 10px;
+  }
 }
 
-/* =========================================
-   REDUCED MOTION
-========================================= */
+/* 32. LARGE DESKTOP */
+
+@media (min-width: 1200px) {
+
+  .main-content {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .hero-card {
+    min-height: 260px;
+  }
+}
+
+/* 33. REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -983,129 +1687,25 @@ footer nav a:hover {
   }
 }
 
-/* PREMIUM BIRTHDAY NOTIFICATION CARD */
+/* 34. ACCESSIBILITY */
 
-.notification-card {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  padding: 25px;
-  margin: 25px 0;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgba(130, 140, 255, 0.25);
-  background: linear-gradient(
-    135deg,
-    #17264c,
-    #252d68,
-    #493b87
-  );
-  color: #ffffff;
-  box-shadow: 0 15px 35px rgba(20, 30, 90, 0.25);
+button:disabled {
+  opacity: .7;
+  cursor: not-allowed;
 }
 
-.notification-icon {
-  flex-shrink: 0;
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 28px;
+input::placeholder {
+  color: var(--muted);
+  opacity: .8;
 }
 
-.notification-content {
-  flex: 1;
-  min-width: 0;
+::selection {
+  background: #526cf555;
+  color: var(--text);
 }
 
-.notification-label {
-  color: #b8c1ff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
+/* 35. DARK MODE AUTH FIX */
 
-.notification-content h3 {
-  margin: 9px 0;
-  font-size: 22px;
-  color: #ffffff;
-}
-
-.notification-content p {
-  color: #d0d7f0;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.notification-enable-btn {
-  width: 100%;
-  max-width: 280px;
-  min-height: 54px;
-  margin-top: 12px;
-  padding: 12px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 0;
-  border-radius: 15px;
-  background: linear-gradient(100deg, #536cff, #9564ef);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.notification-enable-btn:active {
-  transform: scale(0.98);
-}
-
-.notification-arrow {
-  font-size: 23px;
-}
-
-.notification-status {
-  margin-top: 12px;
-  font-size: 12px !important;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 480px) {
-  .notification-card {
-    padding: 19px;
-    gap: 13px;
-  }
-
-  .notification-icon {
-    width: 48px;
-    height: 48px;
-    font-size: 23px;
-  }
-
-  .notification-content h3 {
-    font-size: 19px;
-  }
-}
-
-/* ACCESSIBILITY IMPROVEMENTS */
-
-/* Light theme */
-.auth-card .eyebrow {
-  color: #5142a5;
-}
-
-.auth-card .muted,
-.auth-card .small-note {
-  color: #4b5563;
-}
-
-.auth-card h1 span {
-  color: #5142c8;
-}
-
-/* Dark theme */
 [data-theme="dark"] .auth-card .eyebrow {
   color: #c4b5fd;
 }
@@ -1119,637 +1719,24 @@ footer nav a:hover {
   color: #c4b5fd;
 }
 
-/* SEO CONTENT */
-.seo-content {
-  width: 100%;
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 25px 20px;
+/* 36. DARK MODE FOOTER FIX */
+
+[data-theme="dark"] .footer-logo,
+[data-theme="dark"] .footer-links a,
+[data-theme="dark"] .footer-email a {
+  color: #bdc7ff;
 }
 
-.seo-content h2 {
-  margin: 24px 0 10px;
-  line-height: 1.3;
-}
+/* 37. MOBILE SAFE AREA */
 
-.seo-content p,
-.seo-content li {
-  line-height: 1.8;
-}
-
-.seo-content details {
-  margin: 12px 0;
-}
-/* Reserve page space to reduce layout shifts */
-.page-root {
-  min-height: 100vh;
-  min-height: 100svh;
-}
-
-
-
-/* PREMIUM FAQ - ACCESSIBILITY OPTIMIZED */
-
-.faq-section {
-  margin-top: 35px;
-}
-
-.faq-item {
-  margin: 16px 0;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-2);
-  transition: background .2s ease, border-color .2s ease;
-}
-
-/* FAQ Question */
-.faq-item summary {
-  color: #3546bd;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.7;
-  cursor: pointer;
-}
-
-/* FAQ Answer */
-.faq-item p {
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.9;
-  margin: 14px 0 0;
-}
-
-/* Dark Theme */
-[data-theme="dark"] .faq-item summary {
-  color: #bfccff;
-}
-
-[data-theme="dark"] .faq-item p {
-  color: #f0f3ff;
-}
-
-.faq-item:hover {
-  border-color: var(--primary);
-}
-
-.faq-item summary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 5px;
-  border-radius: 4px;
-}
-
-
-/* MOBILE HEADER GOOGLE BUTTON */
-
-@media (max-width: 480px) {
-  .top-actions {
-    gap: 7px;
-  }
-
-  .top-google-btn {
-    min-height: 40px;
-    padding: 0 10px;
-    gap: 6px;
-    border-radius: 11px;
-    font-size: 11px;
-  }
-
-  .top-google-btn .google-icon {
-    font-size: 17px;
-  }
-
-  .icon-btn,
-  .avatar-btn {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
+@supports (padding: env(safe-area-inset-bottom)) {
+  @media (max-width: 760px) {
+    .sidebar {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   }
 }
 
-
-
-/* =====================================
-   AGEVERSE - ACCESSIBILITY FIX V2
-   Improved Text Contrast
-===================================== */
-
-/* Light Theme */
-:root {
-  --text: #17213c;
-  --muted: #59647a;
-  --primary: #4054db;
-  --primary-dark: #3043bd;
-  --contrast-link: #3043bd;
-}
-
-/* Dark Theme */
-[data-theme="dark"] {
-  --text: #f0f3ff;
-  --muted: #c1cbe0;
-  --primary: #aab7ff;
-  --primary-dark: #c0caff;
-  --contrast-link: #c0caff;
-}
-
-/* Sidebar */
-.sidebar .brand small,
-.sidebar .nav-label,
-.sidebar .nav-btn,
-.sidebar-bottom p {
-  color: var(--muted);
-}
-
-/* Theme Button */
-#sideTheme {
-  color: var(--text);
-}
-
-/* Main Text */
-.main-content p,
-.main-content small,
-.input-hint {
-  color: var(--muted);
-}
-
-/* Headings */
-.section-heading h2,
-.topbar h2,
-.profile-card h2 {
-  color: var(--text);
-}
-
-/* Eyebrow Labels */
-.eyebrow {
-  color: var(--primary-dark);
-}
-
-/* Calculator */
-.calculator-card label,
-.profile-field label {
-  color: var(--text);
-}
-
-/* Footer */
-footer {
-  color: var(--muted);
-}
-
-footer h2 {
-  color: var(--text);
-}
-
-footer nav a {
-  color: var(--contrast-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* FAQ */
-.faq-item summary {
-  color: var(--contrast-link);
-}
-
-.faq-item p {
-  color: var(--text);
-}
-
-/* Dark Theme Special Text */
-[data-theme="dark"] .eyebrow {
-  color: #c0caff;
-}
-
-[data-theme="dark"] .nav-btn.active {
-  color: #c0caff;
-}
-
-/* Disabled Button */
-button:disabled {
-  opacity: 0.7;
-}
-
-
-/* =================================
-   AGEVERSE GLOBAL FOOTER
-================================= */
-
-.site-footer {
-  width: 100%;
-  margin-top: 35px;
-  padding: 35px 18px 22px;
-  background: var(--card, #19294d);
-  border-top: 1px solid var(--border, #303246);
-  text-align: center;
-}
-
-.footer-inner {
-  max-width: 1050px;
-  margin: 0 auto;
-}
-
-.footer-logo {
-  display: inline-block;
-  font-size: 25px;
-  font-weight: 800;
-  color: var(--primary, #a49cff);
-  text-decoration: none;
-  letter-spacing: 0.5px;
-}
-
-.footer-logo:hover {
-  text-decoration: none;
-  opacity: 0.85;
-}
-
-.footer-tagline {
-  margin: 8px 0 20px;
-  color: var(--muted, #b2b4c8);
-  font-size: 14px;
-}
-
-.footer-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 22px;
-  margin: 22px 0;
-}
-
-.footer-links a {
-  color: var(--text, #f1f1fa);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-links a:hover {
-  color: var(--primary, #a49cff);
-  text-decoration: underline;
-}
-
-.footer-email {
-  margin: 15px 0;
-  font-size: 13px;
-  color: var(--muted, #b2b4c8);
-}
-
-.footer-email a {
-  color: var(--primary, #a49cff);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.footer-email a:hover {
-  text-decoration: underline;
-}
-
-.footer-copyright {
-  margin-top: 20px;
-  padding-top: 17px;
-  border-top: 1px solid var(--border, #303246);
-  color: var(--muted, #b2b4c8);
-  font-size: 12px;
-}
-
-/* =================================
-   EXPLORE AGEVERSE SECTION
-================================= */
-
-.explore-section {
-  margin-top: 30px;
-  padding: 25px;
-  border-radius: 15px;
-}
-
-.explore-section h2 {
-  margin-bottom: 12px;
-}
-
-.explore-section p {
-  line-height: 1.7;
-}
-
-.explore-section ul {
-  padding-left: 22px;
-  margin-top: 15px;
-}
-
-.explore-section li {
-  margin-bottom: 10px;
-}
-
-.explore-section a {
-  color: var(--primary, #a49cff);
-  text-decoration: none;
-}
-
-.explore-section a:hover {
-  text-decoration: underline;
-}
-
-/* =================================
-   MOBILE RESPONSIVE FOOTER
-================================= */
-
-@media (max-width: 600px) {
-
-  .site-footer {
-    padding: 28px 15px 18px;
-  }
-
-  .footer-links {
-    gap: 14px 18px;
-  }
-
-  .footer-links a {
-    font-size: 13px;
-  }
-
-  .footer-email {
-    font-size: 12px;
-  }
-
-  .explore-section {
-    padding: 18px 12px;
-  }
-
-}
-
-
-/* =====================================
-   AGEVERSE - LIGHTWEIGHT PREMIUM THEME
-   Optimized for Mobile & Desktop
-===================================== */
-
-body {
-  background-color: #eef2ff;
-
-  background-image:
-    radial-gradient(
-      circle at 80% 15%,
-      rgba(150, 110, 240, 0.12),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 10% 85%,
-      rgba(80, 110, 245, 0.12),
-      transparent 35%
-    );
-
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: scroll;
-}
-
-/* Dark Theme */
-[data-theme="dark"] body {
-  background-color: #0a1020;
-
-  background-image:
-    radial-gradient(
-      circle at 80% 15%,
-      rgba(140, 100, 240, 0.13),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 10% 85%,
-      rgba(70, 100, 240, 0.12),
-      transparent 35%
-    );
-}
-
-/* Premium Hourglass Hero */
-.hero-card {
-  background:
-    linear-gradient(
-      110deg,
-      rgba(24, 45, 110, 0.96),
-      rgba(82, 108, 245, 0.94),
-      rgba(149, 107, 233, 0.94)
-    );
-
-  position: relative;
-  overflow: hidden;
-}
-
-/* Mobile Optimization */
-@media (max-width: 760px) {
-  body {
-    background-attachment: scroll;
-  }
-
-  .hero-card {
-    background:
-      linear-gradient(
-        120deg,
-        #20377d,
-        #526cf5,
-        #956be9
-      );
-  }
-}
-
-
-/* =====================================
-   AGEVERSE RESPONSIVE DESIGN FIX
-   MOBILE + TABLET + DESKTOP
-===================================== */
-
-/* Desktop and large screens */
-@media (min-width: 1200px) {
-  .main-content {
-    padding-left: 5%;
-    padding-right: 5%;
-  }
-
-  .hero-card {
-    min-height: 260px;
-  }
-
-  .calculator-card {
-    max-width: 100%;
-  }
-}
-
-/* Tablet */
-@media (min-width: 761px) and (max-width: 1199px) {
-  .sidebar {
-    width: 210px;
-  }
-
-  .main-content {
-    width: calc(100% - 210px);
-    margin-left: 210px;
-    padding: 30px 4%;
-  }
-
-  .hero-card {
-    min-height: 220px;
-    padding: 30px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 760px) {
-  .sidebar {
-    width: 100%;
-    height: 68px;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    top: auto;
-    z-index: 100;
-  }
-
-  .main-content {
-    width: 100%;
-    margin-left: 0;
-    padding: 20px 15px 100px;
-  }
-
-  .hero-card {
-    width: 100%;
-    min-height: 190px;
-  }
-
-  .calculator-card {
-    width: 100%;
-  }
-
-  .topbar {
-    flex-wrap: wrap;
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* =========================================
-   AGEVERSE - DESKTOP MODE LAYOUT FIX
-   Mobile design remains unchanged
-========================================= */
-
-/* Desktop */
-@media (min-width: 761px) {
-
-  .site-footer,
-  .seo-content {
-    width: calc(100% - 250px);
-    max-width: none;
-    margin-left: 250px;
-    margin-right: 0;
-    box-sizing: border-box;
-  }
-
-  .seo-content {
-    padding: 25px clamp(20px, 5vw, 70px);
-  }
-
-  .site-footer {
-    padding-left: 25px;
-    padding-right: 25px;
-  }
-
-}
-
-/* Tablet */
-@media (min-width: 761px) and (max-width: 1000px) {
-
-  .site-footer,
-  .seo-content {
-    width: calc(100% - 220px);
-    margin-left: 220px;
-  }
-
-}
-
-/* Mobile - Keep existing design */
-@media (max-width: 760px) {
-
-  .site-footer,
-  .seo-content {
-    width: 100%;
-    max-width: 900px;
-    margin-left: 0;
-    margin-right: auto;
-  }
-
-}
-
-
-
-/* =========================================
-   AGEVERSE - DESKTOP SIDEBAR TOGGLE
-========================================= */
-
-.sidebar-toggle {
-  display: none;
-}
-
-@media (min-width: 761px) {
-
-  .sidebar-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    margin-right: 15px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 22px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .sidebar {
-    transition:
-      width 0.3s ease,
-      padding 0.3s ease,
-      opacity 0.2s ease;
-  }
-
-  #appPage .main-content {
-    transition:
-      width 0.3s ease,
-      margin-left 0.3s ease;
-  }
-
-  /* COLLAPSED SIDEBAR */
-
-  #appPage.sidebar-collapsed .sidebar {
-    width: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    overflow: hidden;
-    opacity: 0;
-    border: none;
-    pointer-events: none;
-  }
-
-  /* EXPAND MAIN CONTENT */
-
-  #appPage.sidebar-collapsed .main-content {
-    width: 100%;
-    max-width: none;
-    margin-left: 0;
-    flex: 1;
-  }
-
-  /* FOOTER AND SEO */
-
-  body.sidebar-is-collapsed .site-footer,
-  body.sidebar-is-collapsed .seo-content {
-    width: 100%;
-    max-width: none;
-    margin-left: 0;
-  }
-}
-
-
+/* =====================================================
+   END OF AGEVERSE PREMIUM CSS
+===================================================== */
