@@ -5,6 +5,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   onAuthStateChanged,
   signOut,
   updateProfile
@@ -12,9 +14,9 @@ import {
 
 // =====================================================
 // AGEVERSE — COMPLETE JAVASCRIPT
-// Version: 4.1 | 2026
-// Firebase | Firestore | Age Calculator
-// Sidebar | Profile | Theme | Birthday Notifications | PWA
+// Version: 4.2 | 2026
+// Firebase Auth | Firestore | Age Calculator
+// Profile | Theme | Notifications | PWA
 // =====================================================
 
 
@@ -71,7 +73,7 @@ function getFirestoreTools() {
 
 
 // =====================================================
-// 3. ELEMENTS AND GLOBAL VARIABLES
+// 3. GLOBAL VARIABLES
 // =====================================================
 
 const $ = id => document.getElementById(id);
@@ -85,7 +87,7 @@ let birthdayTimer = null;
 let selectedBirthDate = null;
 let pendingBirthDateValue = "";
 
-let isGoogleLoginInProgress = false;
+let loginInProgress = false;
 let notificationInProgress = false;
 
 let serviceWorkerRegistration = null;
@@ -107,7 +109,7 @@ function storageGet(key) {
   try {
     return localStorage.getItem(key);
   } catch (error) {
-    console.warn("Storage unavailable:", error);
+    console.warn("Storage read error:", error);
     return null;
   }
 }
@@ -117,7 +119,7 @@ function storageSet(key, value) {
     localStorage.setItem(key, value);
     return true;
   } catch (error) {
-    console.warn("Storage save failed:", error);
+    console.warn("Storage save error:", error);
     return false;
   }
 }
@@ -126,19 +128,12 @@ function storageRemove(key) {
   try {
     localStorage.removeItem(key);
   } catch (error) {
-    console.warn("Storage remove failed:", error);
+    console.warn("Storage remove error:", error);
   }
 }
 
-
-// =====================================================
-// 4.1 ACCOUNT-SPECIFIC STORAGE
-// =====================================================
-
 function getUserStorageKey(key) {
-  if (!currentUser) return null;
-
-  return `${key}:${currentUser.uid}`;
+  return currentUser ? `${key}:${currentUser.uid}` : null;
 }
 
 
@@ -230,7 +225,7 @@ function showSection(section) {
     )?.classList.add("active");
   }
 
-  else if (section === "profile") {
+  if (section === "profile") {
     $("profileSection")?.classList.remove("hidden");
 
     document.querySelector(
@@ -248,7 +243,7 @@ function showSection(section) {
 
 
 // =====================================================
-// 7. SIDEBAR TOGGLE
+// 7. SIDEBAR
 // =====================================================
 
 const sidebarToggle = $("sidebarToggle");
@@ -279,26 +274,60 @@ sidebarToggle?.addEventListener("click", () => {
     collapsed
   );
 
-  sidebarToggle.setAttribute(
-    "aria-expanded",
-    String(!collapsed)
-  );
+  updateSidebarState();
 });
 
-// Initial sidebar state
 updateSidebarState();
 
 
 // =====================================================
-// 8. GOOGLE LOGIN
+// 8. GOOGLE LOGIN — POPUP + REDIRECT FALLBACK
 // =====================================================
 
+function getLoginErrorMessage(error) {
+  const messages = {
+    "auth/popup-closed-by-user":
+      "Login window was closed. Please try again.",
+
+    "auth/popup-blocked":
+      "Popup was blocked. Trying redirect login may help.",
+
+    "auth/cancelled-popup-request":
+      "A login request is already running.",
+
+    "auth/unauthorized-domain":
+      "This website domain is not authorized in Firebase.",
+
+    "auth/operation-not-allowed":
+      "Google sign-in is not enabled in Firebase Console.",
+
+    "auth/network-request-failed":
+      "Network error. Please check your internet connection.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later.",
+
+    "auth/operation-not-supported-in-this-environment":
+      "Popup login is not supported in this browser.",
+
+    "auth/invalid-api-key":
+      "Firebase API key is invalid. Check Firebase configuration.",
+
+    "auth/app-not-authorized":
+      "This app is not authorized to use Firebase Authentication."
+  };
+
+  return messages[error.code] ||
+    error.message ||
+    "Google login failed. Please try again.";
+}
+
 async function startGoogleLogin() {
-  if (currentUser || isGoogleLoginInProgress) {
+  if (auth.currentUser || loginInProgress) {
     return;
   }
 
-  isGoogleLoginInProgress = true;
+  loginInProgress = true;
 
   const buttons = [
     $("googleLogin"),
@@ -306,55 +335,67 @@ async function startGoogleLogin() {
   ];
 
   buttons.forEach(button => {
-    if (button) button.disabled = true;
+    setButtonLoading(button, true);
   });
 
   showError("loginError", "");
   showError("calcError", "");
 
   try {
+    // First try popup login.
     await signInWithPopup(auth, googleProvider);
   }
 
   catch (error) {
-    console.error("Google Login Error:", error);
+    console.error("Google Popup Login Error:", error);
 
-    const messages = {
-      "auth/popup-closed-by-user":
-        "Login window was closed. Please try again.",
+    // Use redirect only for popup-related failures.
+    const redirectErrors = [
+      "auth/popup-blocked",
+      "auth/operation-not-supported-in-this-environment"
+    ];
 
-      "auth/popup-blocked":
-        "Popup blocked. Please allow popups in your browser.",
+    if (redirectErrors.includes(error.code)) {
+      try {
+        showError(
+          "loginError",
+          "Opening Google sign-in page..."
+        );
 
-      "auth/network-request-failed":
-        "Network error. Please check your internet connection.",
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
 
-      "auth/unauthorized-domain":
-        "This domain is not authorized in Firebase.",
+      catch (redirectError) {
+        console.error("Redirect Login Error:", redirectError);
 
-      "auth/operation-not-allowed":
-        "Google Login is not enabled in Firebase.",
+        showError(
+          "loginError",
+          getLoginErrorMessage(redirectError)
+        );
+      }
+    } else {
+      showError(
+        "loginError",
+        getLoginErrorMessage(error)
+      );
 
-      "auth/cancelled-popup-request":
-        "Another login request is already active."
-    };
-
-    const message =
-      messages[error.code] ||
-      "Unable to sign in. Please try again.";
-
-    showError("loginError", message);
-    showError("calcError", message);
+      showError(
+        "calcError",
+        getLoginErrorMessage(error)
+      );
+    }
   }
 
   finally {
-    isGoogleLoginInProgress = false;
+    // Keep buttons disabled while redirecting.
+    if (!auth.currentUser) {
+      loginInProgress = false;
 
-    buttons.forEach(button => {
-      if (button && !auth.currentUser) {
-        button.disabled = false;
-      }
-    });
+      buttons.forEach(button => {
+        setButtonLoading(button, false);
+      });
+    }
   }
 }
 
@@ -370,7 +411,27 @@ $("topGoogleLogin")?.addEventListener(
 
 
 // =====================================================
-// 9. AUTHENTICATION STATE
+// 9. REDIRECT RESULT
+// =====================================================
+
+async function handleRedirectResult() {
+  try {
+    await getRedirectResult(auth);
+  }
+
+  catch (error) {
+    console.error("Google Redirect Result Error:", error);
+
+    showError(
+      "loginError",
+      getLoginErrorMessage(error)
+    );
+  }
+}
+
+
+// =====================================================
+// 10. AUTHENTICATION STATE
 // =====================================================
 
 onAuthStateChanged(auth, async user => {
@@ -394,7 +455,6 @@ onAuthStateChanged(auth, async user => {
     }
 
     showError("calcError", "");
-    showError("loginError", "");
 
     showPage("app");
     showSection("home");
@@ -408,10 +468,9 @@ onAuthStateChanged(auth, async user => {
 
     $("loader")?.classList.add("hidden");
 
-    setText(
-      "birthdayNotifyStatus",
-      "Please sign in with Google to enable reminders."
-    );
+    updateNotificationStatus();
+
+    loginInProgress = false;
 
     return;
   }
@@ -433,7 +492,6 @@ onAuthStateChanged(auth, async user => {
     if (auth.currentUser?.uid !== user.uid) return;
 
     const userRef = doc(db, "users", user.uid);
-
     const userSnap = await getDoc(userRef);
 
     if (auth.currentUser?.uid !== user.uid) return;
@@ -443,10 +501,9 @@ onAuthStateChanged(auth, async user => {
       userSnap.data().name
     ) {
       currentName = userSnap.data().name;
-      openDashboard();
-    }
 
-    else {
+      openDashboard();
+    } else {
       if ($("setupName")) {
         $("setupName").value = user.displayName || "";
       }
@@ -456,23 +513,21 @@ onAuthStateChanged(auth, async user => {
   }
 
   catch (error) {
-    console.error("Firebase Error:", error);
+    console.error("Firestore Profile Load Error:", error);
 
     if (auth.currentUser?.uid !== user.uid) return;
 
+    // Authentication succeeded even if Firestore fails.
+    // Allow the user to continue instead of treating it
+    // as a Google login failure.
+
     currentName = user.displayName || "User";
 
-    showPage("app");
-    showSection("home");
-
-    setText(
-      "greeting",
-      "Welcome, " + currentName
-    );
+    openDashboard();
 
     showError(
-      "calcError",
-      "Unable to load your profile. Please check your internet connection and refresh the page."
+      "profileMessage",
+      "Profile data could not be loaded. Check your Firestore security rules."
     );
   }
 
@@ -480,16 +535,21 @@ onAuthStateChanged(auth, async user => {
     if (auth.currentUser?.uid === user.uid) {
       $("loader")?.classList.add("hidden");
     }
+
+    loginInProgress = false;
   }
 });
 
 
 // =====================================================
-// 10. SAVE USER NAME
+// 11. SAVE USER NAME
 // =====================================================
 
 $("saveName")?.addEventListener("click", async () => {
-  if (!currentUser) return;
+  if (!currentUser) {
+    showError("nameError", "Please sign in first.");
+    return;
+  }
 
   const name = $("setupName")?.value.trim() || "";
 
@@ -501,10 +561,9 @@ $("saveName")?.addEventListener("click", async () => {
     return;
   }
 
-  showError("nameError", "");
-
   const button = $("saveName");
 
+  showError("nameError", "");
   setButtonLoading(button, true);
 
   if (button) {
@@ -521,7 +580,9 @@ $("saveName")?.addEventListener("click", async () => {
 
     const user = auth.currentUser;
 
-    if (!user) return;
+    if (!user) {
+      throw new Error("User is not authenticated.");
+    }
 
     await setDoc(
       doc(db, "users", user.uid),
@@ -552,7 +613,9 @@ $("saveName")?.addEventListener("click", async () => {
 
     showError(
       "nameError",
-      "Unable to save your name. Please try again."
+      error.code === "permission-denied"
+        ? "Firestore permission denied. Please check your Firestore rules."
+        : "Unable to save your name. Please try again."
     );
   }
 
@@ -567,7 +630,7 @@ $("saveName")?.addEventListener("click", async () => {
 
 
 // =====================================================
-// 11. PROFILE PHOTO HELPERS
+// 12. PROFILE PHOTO
 // =====================================================
 
 function getSavedPhoto() {
@@ -587,11 +650,20 @@ function updateProfilePhoto() {
   if (image) {
     image.src = photo;
   }
+
+  const avatar = $("topProfile");
+
+  if (avatar && currentUser) {
+    avatar.textContent =
+      (currentName || currentUser.displayName || "U")
+        .charAt(0)
+        .toUpperCase();
+  }
 }
 
 
 // =====================================================
-// 12. OPEN DASHBOARD
+// 13. OPEN DASHBOARD
 // =====================================================
 
 function openDashboard() {
@@ -614,16 +686,11 @@ function openDashboard() {
     $("editNameInput").value = currentName;
   }
 
-  setText(
-    "topProfile",
-    currentName.charAt(0).toUpperCase() || "U"
-  );
-
   updateProfilePhoto();
 
   showSection("home");
 
-  // Restore account-specific DOB
+  // Restore account-specific DOB.
 
   const dobKey = getUserStorageKey(STORAGE_KEYS.dob);
   const savedDOB = dobKey ? storageGet(dobKey) : null;
@@ -637,14 +704,10 @@ function openDashboard() {
       }
 
       runAgeCalculation(birth, false);
-    }
-
-    else if (dobKey) {
+    } else if (dobKey) {
       storageRemove(dobKey);
     }
   }
-
-  // Restore pending DOB
 
   processPendingBirthDate();
 
@@ -655,7 +718,7 @@ function openDashboard() {
 
 
 // =====================================================
-// 13. PROFILE
+// 14. PROFILE LOAD
 // =====================================================
 
 async function loadProfile() {
@@ -670,9 +733,9 @@ async function loadProfile() {
       getDoc
     } = await getFirestoreTools();
 
-    const userRef = doc(db, "users", user.uid);
-
-    const snap = await getDoc(userRef);
+    const snap = await getDoc(
+      doc(db, "users", user.uid)
+    );
 
     if (auth.currentUser?.uid !== user.uid) return;
 
@@ -683,11 +746,6 @@ async function loadProfile() {
     setText("profileName", currentName);
     setText("profileEmail", user.email || "");
     setText("greeting", "Welcome, " + currentName);
-
-    setText(
-      "topProfile",
-      currentName.charAt(0).toUpperCase() || "U"
-    );
 
     if ($("editNameInput")) {
       $("editNameInput").value = currentName;
@@ -701,14 +759,14 @@ async function loadProfile() {
 
     showError(
       "profileMessage",
-      "Unable to load profile information."
+      "Unable to load profile information. Check Firestore rules."
     );
   }
 }
 
 
 // =====================================================
-// 14. UPDATE PROFILE
+// 15. UPDATE PROFILE
 // =====================================================
 
 $("updateProfile")?.addEventListener("click", async () => {
@@ -717,13 +775,7 @@ $("updateProfile")?.addEventListener("click", async () => {
   const name = $("editNameInput")?.value.trim() || "";
 
   if (name.length < 2) {
-    const message = $("profileMessage");
-
-    if (message) {
-      message.style.color = "#e65c6a";
-      message.textContent = "Enter a valid name.";
-    }
-
+    showError("profileMessage", "Enter a valid name.");
     return;
   }
 
@@ -769,10 +821,7 @@ $("updateProfile")?.addEventListener("click", async () => {
     setText("profileName", name);
     setText("greeting", "Welcome, " + name);
 
-    setText(
-      "topProfile",
-      name.charAt(0).toUpperCase()
-    );
+    updateProfilePhoto();
 
     if (message) {
       message.style.color = "#22c55e";
@@ -796,7 +845,9 @@ $("updateProfile")?.addEventListener("click", async () => {
     if (message) {
       message.style.color = "#e65c6a";
       message.textContent =
-        "Unable to update profile. Please try again.";
+        error.code === "permission-denied"
+          ? "Firestore permission denied."
+          : "Unable to update profile. Please try again.";
     }
   }
 
@@ -807,14 +858,13 @@ $("updateProfile")?.addEventListener("click", async () => {
 
 
 // =====================================================
-// 15. ACCURATE AGE CALCULATOR
+// 16. DATE HELPERS
 // =====================================================
 
 function utcDate(year, month, day) {
   const date = new Date(0);
 
   date.setUTCHours(0, 0, 0, 0);
-
   date.setUTCFullYear(year, month, day);
 
   return date;
@@ -841,6 +891,8 @@ function birthdayInYear(birth, year) {
   const month = birth.getUTCMonth();
   const day = birth.getUTCDate();
 
+  // Treat February 29 as February 28 in non-leap years.
+
   if (
     month === 1 &&
     day === 29 &&
@@ -851,6 +903,43 @@ function birthdayInYear(birth, year) {
 
   return utcDate(year, month, day);
 }
+
+function getValidBirthDate(value) {
+  if (!value) return null;
+
+  const parts = value.split("-");
+
+  if (parts.length !== 3) return null;
+
+  const [year, month, day] = parts.map(Number);
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day)
+  ) {
+    return null;
+  }
+
+  const birth = utcDate(year, month - 1, day);
+  const today = getTodayUTC();
+
+  if (
+    birth.getUTCFullYear() !== year ||
+    birth.getUTCMonth() !== month - 1 ||
+    birth.getUTCDate() !== day ||
+    birth > today
+  ) {
+    return null;
+  }
+
+  return birth;
+}
+
+
+// =====================================================
+// 17. AGE CALCULATION
+// =====================================================
 
 function calculateAge(birth, today) {
   let years =
@@ -912,7 +1001,7 @@ function calculateAge(birth, today) {
 
 
 // =====================================================
-// 16. NEXT BIRTHDAY
+// 18. NEXT BIRTHDAY
 // =====================================================
 
 function getBirthdayInfo(birth, today) {
@@ -929,15 +1018,12 @@ function getBirthdayInfo(birth, today) {
     (next.getTime() - today.getTime()) / 86400000
   );
 
-  return {
-    next,
-    diff
-  };
+  return { next, diff };
 }
 
 
 // =====================================================
-// 17. FORMATTING HELPERS
+// 19. FORMATTING
 // =====================================================
 
 function formatNumber(number) {
@@ -955,7 +1041,7 @@ function formatDate(date) {
 
 
 // =====================================================
-// 18. UPDATE AGE REPORT
+// 20. UPDATE AGE REPORT
 // =====================================================
 
 function updateAgeReport() {
@@ -963,7 +1049,10 @@ function updateAgeReport() {
 
   const today = getTodayUTC();
 
-  const age = calculateAge(selectedBirthDate, today);
+  const age = calculateAge(
+    selectedBirthDate,
+    today
+  );
 
   const totalMonths =
     age.years * 12 + age.months;
@@ -1016,7 +1105,10 @@ function updateAgeReport() {
       : `${birthday.diff} days to go`
   );
 
-  setText("birthdayDate", formatDate(birthday.next));
+  setText(
+    "birthdayDate",
+    formatDate(birthday.next)
+  );
 
   setText(
     "birthDay",
@@ -1026,12 +1118,15 @@ function updateAgeReport() {
     })
   );
 
-  setText("birthDateText", formatDate(selectedBirthDate));
+  setText(
+    "birthDateText",
+    formatDate(selectedBirthDate)
+  );
 }
 
 
 // =====================================================
-// 19. RUN AGE CALCULATION
+// 21. RUN AGE CALCULATION
 // =====================================================
 
 function runAgeCalculation(birth, saveDate = true) {
@@ -1050,16 +1145,24 @@ function runAgeCalculation(birth, saveDate = true) {
       birth.getUTCDate()
     ).padStart(2, "0");
 
-    const dobKey = getUserStorageKey(STORAGE_KEYS.dob);
+    const dobKey = getUserStorageKey(
+      STORAGE_KEYS.dob
+    );
 
     if (dobKey) {
-      storageSet(dobKey, `${year}-${month}-${day}`);
+      storageSet(
+        dobKey,
+        `${year}-${month}-${day}`
+      );
     }
   }
 
   updateAgeReport();
 
-  ageTimer = setInterval(updateAgeReport, 1000);
+  ageTimer = setInterval(
+    updateAgeReport,
+    1000
+  );
 
   $("results")?.classList.remove("hidden");
 
@@ -1070,17 +1173,24 @@ function runAgeCalculation(birth, saveDate = true) {
 
   updateNotificationStatus();
   checkBirthdayNotification();
+
+  // Important: start the periodic birthday check.
+  startBirthdayChecking();
 }
 
 
 // =====================================================
-// 20. PENDING DOB
+// 22. PENDING DOB
 // =====================================================
 
 function processPendingBirthDate() {
-  if (!currentUser || !pendingBirthDateValue) return;
+  if (!currentUser || !pendingBirthDateValue) {
+    return;
+  }
 
-  const birth = getValidBirthDate(pendingBirthDateValue);
+  const birth = getValidBirthDate(
+    pendingBirthDateValue
+  );
 
   if (!birth) {
     pendingBirthDateValue = "";
@@ -1114,44 +1224,7 @@ function processPendingBirthDate() {
 
 
 // =====================================================
-// 21. VALIDATE DATE OF BIRTH
-// =====================================================
-
-function getValidBirthDate(value) {
-  if (!value) return null;
-
-  const parts = value.split("-");
-
-  if (parts.length !== 3) return null;
-
-  const [year, month, day] = parts.map(Number);
-
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(month) ||
-    !Number.isInteger(day)
-  ) {
-    return null;
-  }
-
-  const birth = utcDate(year, month - 1, day);
-  const today = getTodayUTC();
-
-  if (
-    birth.getUTCFullYear() !== year ||
-    birth.getUTCMonth() !== month - 1 ||
-    birth.getUTCDate() !== day ||
-    birth > today
-  ) {
-    return null;
-  }
-
-  return birth;
-}
-
-
-// =====================================================
-// 22. CALCULATE BUTTON
+// 23. CALCULATE BUTTON
 // =====================================================
 
 $("calculateBtn")?.addEventListener("click", async () => {
@@ -1194,7 +1267,7 @@ $("calculateBtn")?.addEventListener("click", async () => {
 });
 
 
-// Set maximum DOB to today's date
+// Set DOB maximum date.
 
 if ($("dob")) {
   const now = new Date();
@@ -1208,10 +1281,12 @@ if ($("dob")) {
 
 
 // =====================================================
-// 23. NAVIGATION
+// 24. NAVIGATION
 // =====================================================
 
-document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+document.querySelectorAll(
+  ".nav-btn[data-page]"
+).forEach(button => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
 
@@ -1231,16 +1306,20 @@ $("topProfile")?.addEventListener("click", () => {
 
 
 // =====================================================
-// 24. DARK / LIGHT THEME
+// 25. DARK / LIGHT THEME
 // =====================================================
 
 function setTheme(theme) {
   const selectedTheme =
     theme === "dark" ? "dark" : "light";
 
-  document.documentElement.dataset.theme = selectedTheme;
+  document.documentElement.dataset.theme =
+    selectedTheme;
 
-  storageSet(STORAGE_KEYS.theme, selectedTheme);
+  storageSet(
+    STORAGE_KEYS.theme,
+    selectedTheme
+  );
 
   if ($("themeToggle")) {
     $("themeToggle").textContent =
@@ -1249,7 +1328,9 @@ function setTheme(theme) {
 
   if ($("sideTheme")) {
     $("sideTheme").textContent =
-      selectedTheme === "dark" ? "☀" : "☾";
+      selectedTheme === "dark"
+        ? "☀ Appearance"
+        : "◐ Appearance";
   }
 }
 
@@ -1262,17 +1343,23 @@ function toggleTheme() {
   );
 }
 
-$("themeToggle")?.addEventListener("click", toggleTheme);
-$("sideTheme")?.addEventListener("click", toggleTheme);
+$("themeToggle")?.addEventListener(
+  "click",
+  toggleTheme
+);
 
+$("sideTheme")?.addEventListener(
+  "click",
+  toggleTheme
+);
 
-// Restore saved theme
-
-setTheme(storageGet(STORAGE_KEYS.theme) || "light");
+setTheme(
+  storageGet(STORAGE_KEYS.theme) || "light"
+);
 
 
 // =====================================================
-// 25. LOGOUT
+// 26. LOGOUT
 // =====================================================
 
 $("logoutBtn")?.addEventListener("click", async () => {
@@ -1301,7 +1388,7 @@ $("logoutBtn")?.addEventListener("click", async () => {
 
 
 // =====================================================
-// 26. PROFILE PHOTO
+// 27. PROFILE PHOTO UPLOAD
 // =====================================================
 
 const photoInput = $("profilePhotoInput");
@@ -1354,7 +1441,10 @@ photoInput?.addEventListener("change", () => {
         return;
       }
 
-      const cropSize = Math.min(img.width, img.height);
+      const cropSize = Math.min(
+        img.width,
+        img.height
+      );
 
       const cropX = (img.width - cropSize) / 2;
       const cropY = (img.height - cropSize) / 2;
@@ -1381,11 +1471,14 @@ photoInput?.addEventListener("change", () => {
       );
 
       if (!photoKey) {
-        alert("Please sign in with Google first.");
+        alert("Please sign in first.");
         return;
       }
 
-      const saved = storageSet(photoKey, imageData);
+      const saved = storageSet(
+        photoKey,
+        imageData
+      );
 
       if (saved) {
         if (profilePhoto) {
@@ -1393,9 +1486,7 @@ photoInput?.addEventListener("change", () => {
         }
 
         alert("Profile photo saved!");
-      }
-
-      else {
+      } else {
         alert(
           "Storage full. Please choose a smaller image."
         );
@@ -1418,7 +1509,7 @@ photoInput?.addEventListener("change", () => {
 
 
 // =====================================================
-// 27. PWA SERVICE WORKER
+// 28. SERVICE WORKER / PWA
 // =====================================================
 
 if ("serviceWorker" in navigator) {
@@ -1446,7 +1537,7 @@ if ("serviceWorker" in navigator) {
 
 
 // =====================================================
-// 28. BIRTHDAY NOTIFICATION HELPERS
+// 29. BIRTHDAY NOTIFICATION HELPERS
 // =====================================================
 
 function isBirthdayNotificationEnabled() {
@@ -1487,7 +1578,7 @@ function getTodayNotificationKey() {
 
 
 // =====================================================
-// 29. NOTIFICATION STATUS
+// 30. NOTIFICATION STATUS
 // =====================================================
 
 function updateNotificationStatus() {
@@ -1510,7 +1601,7 @@ function updateNotificationStatus() {
   if (Notification.permission === "denied") {
     setText(
       "birthdayNotifyStatus",
-      "Notifications are blocked. Allow them in your browser settings."
+      "Notifications are blocked. Allow them in browser settings."
     );
     return;
   }
@@ -1518,7 +1609,7 @@ function updateNotificationStatus() {
   if (isBirthdayNotificationEnabled()) {
     setText(
       "birthdayNotifyStatus",
-      "Automatic birthday reminders are enabled! 🎉"
+      "Birthday reminders are enabled! 🎉"
     );
     return;
   }
@@ -1531,7 +1622,7 @@ function updateNotificationStatus() {
 
 
 // =====================================================
-// 30. SHOW BIRTHDAY NOTIFICATION
+// 31. SHOW BIRTHDAY NOTIFICATION
 // =====================================================
 
 async function showBirthdayNotification() {
@@ -1559,7 +1650,9 @@ async function showBirthdayNotification() {
 
   try {
     if (!("serviceWorker" in navigator)) {
-      throw new Error("Service Worker is not supported.");
+      throw new Error(
+        "Service Worker is not supported."
+      );
     }
 
     let registration = serviceWorkerRegistration;
@@ -1607,7 +1700,7 @@ async function showBirthdayNotification() {
 
 
 // =====================================================
-// 31. CHECK BIRTHDAY NOTIFICATION
+// 32. CHECK BIRTHDAY
 // =====================================================
 
 function checkBirthdayNotification() {
@@ -1616,11 +1709,6 @@ function checkBirthdayNotification() {
 
   showBirthdayNotification();
 }
-
-
-// =====================================================
-// 32. AUTOMATIC BIRTHDAY CHECKING
-// =====================================================
 
 function startBirthdayChecking() {
   stopBirthdayTimer();
@@ -1636,139 +1724,145 @@ function startBirthdayChecking() {
   }, 60000);
 }
 
-
-// Check when user returns to the page
-
-document.addEventListener("visibilitychange", () => {
-  if (
-    document.visibilityState === "visible" &&
-    currentUser
-  ) {
-    checkBirthdayNotification();
+document.addEventListener(
+  "visibilitychange",
+  () => {
+    if (
+      document.visibilityState === "visible" &&
+      currentUser
+    ) {
+      checkBirthdayNotification();
+    }
   }
-});
+);
 
 
 // =====================================================
-// 33. ENABLE BIRTHDAY NOTIFICATIONS
+// 33. ENABLE NOTIFICATIONS
 // =====================================================
 
 const birthdayNotifyBtn = $("birthdayNotifyBtn");
 
-birthdayNotifyBtn?.addEventListener("click", async () => {
-  if (!currentUser) {
-    setText(
-      "birthdayNotifyStatus",
-      "Please sign in with Google first."
-    );
-    return;
-  }
-
-  if (!("Notification" in window)) {
-    setText(
-      "birthdayNotifyStatus",
-      "Your browser does not support notifications."
-    );
-    return;
-  }
-
-  if (Notification.permission === "denied") {
-    setText(
-      "birthdayNotifyStatus",
-      "Notifications are blocked. Please allow them in your browser site settings."
-    );
-    return;
-  }
-
-  const button = birthdayNotifyBtn;
-
-  setButtonLoading(button, true);
-
-  try {
-    let permission = Notification.permission;
-
-    if (permission === "default") {
-      permission = await Notification.requestPermission();
-    }
-
-    if (permission !== "granted") {
+birthdayNotifyBtn?.addEventListener(
+  "click",
+  async () => {
+    if (!currentUser) {
       setText(
         "birthdayNotifyStatus",
-        "Notification permission was not granted."
+        "Please sign in with Google first."
       );
       return;
     }
 
-    if (!("serviceWorker" in navigator)) {
+    if (!("Notification" in window)) {
       setText(
         "birthdayNotifyStatus",
-        "Service Worker is not supported."
+        "Your browser does not support notifications."
       );
       return;
     }
 
-    serviceWorkerRegistration =
-      await navigator.serviceWorker.ready;
-
-    const notificationKey = getUserStorageKey(
-      STORAGE_KEYS.notification
-    );
-
-    if (!notificationKey) return;
-
-    const saved = storageSet(
-      notificationKey,
-      "enabled"
-    );
-
-    if (!saved) {
+    if (Notification.permission === "denied") {
       setText(
         "birthdayNotifyStatus",
-        "Unable to save notification settings. Please check your browser storage."
+        "Notifications are blocked. Allow them in browser settings."
       );
       return;
     }
 
-    setText(
-      "birthdayNotifyStatus",
-      "Automatic birthday reminders enabled! 🎉"
-    );
+    const button = birthdayNotifyBtn;
 
-    checkBirthdayNotification();
+    setButtonLoading(button, true);
 
-    startBirthdayChecking();
+    try {
+      let permission = Notification.permission;
+
+      if (permission === "default") {
+        permission =
+          await Notification.requestPermission();
+      }
+
+      if (permission !== "granted") {
+        setText(
+          "birthdayNotifyStatus",
+          "Notification permission was not granted."
+        );
+        return;
+      }
+
+      if (!("serviceWorker" in navigator)) {
+        setText(
+          "birthdayNotifyStatus",
+          "Service Worker is not supported."
+        );
+        return;
+      }
+
+      serviceWorkerRegistration =
+        await navigator.serviceWorker.ready;
+
+      const notificationKey = getUserStorageKey(
+        STORAGE_KEYS.notification
+      );
+
+      if (!notificationKey) return;
+
+      const saved = storageSet(
+        notificationKey,
+        "enabled"
+      );
+
+      if (!saved) {
+        setText(
+          "birthdayNotifyStatus",
+          "Unable to save notification settings."
+        );
+        return;
+      }
+
+      setText(
+        "birthdayNotifyStatus",
+        "Birthday reminders enabled! 🎉"
+      );
+
+      startBirthdayChecking();
+    }
+
+    catch (error) {
+      console.error(
+        "Notification Setup Error:",
+        error
+      );
+
+      setText(
+        "birthdayNotifyStatus",
+        "Unable to enable notifications. Check browser settings."
+      );
+    }
+
+    finally {
+      setButtonLoading(button, false);
+    }
   }
-
-  catch (error) {
-    console.error(
-      "Notification Setup Error:",
-      error
-    );
-
-    setText(
-      "birthdayNotifyStatus",
-      "Unable to enable notifications. Please check browser settings."
-    );
-  }
-
-  finally {
-    setButtonLoading(button, false);
-  }
-});
+);
 
 
 // =====================================================
 // 34. INITIALIZATION
 // =====================================================
 
-setTheme(storageGet(STORAGE_KEYS.theme) || "light");
+setTheme(
+  storageGet(STORAGE_KEYS.theme) || "light"
+);
 
 updateProfilePhoto();
-
 updateSidebarState();
 
+// Process any pending redirect response.
+handleRedirectResult();
+
 console.log(
-  "Ageverse Version 4.1 initialized successfully."
+  "Ageverse Version 4.2 initialized."
 );
 
 
