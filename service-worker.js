@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "ageverse-v3";
+const CACHE_NAME = "ageverse-v4";
 
 const FILES_TO_CACHE = [
   "./",
@@ -27,7 +26,10 @@ self.addEventListener("activate", event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key !== CACHE_NAME)
+            .filter(key =>
+              key.startsWith("ageverse-") &&
+              key !== CACHE_NAME
+            )
             .map(key => caches.delete(key))
         )
       )
@@ -45,22 +47,26 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Do not cache Firebase/auth/API requests
+  if (
+    url.pathname.includes("/__/") ||
+    url.pathname.includes("/api/")
+  ) return;
+
   const isHTML = request.mode === "navigate";
 
   const isCode =
     url.pathname.endsWith(".js") ||
     url.pathname.endsWith(".css");
 
-  // NETWORK FIRST: HTML, JavaScript and CSS
+  // NETWORK FIRST: HTML, JS and CSS
   if (isHTML || isCode) {
     event.respondWith(
       fetch(request)
-        .then(response => {
+        .then(async response => {
           if (response.ok) {
-            const copy = response.clone();
-
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
           }
 
           return response;
@@ -71,7 +77,11 @@ self.addEventListener("fetch", event => {
           if (cached) return cached;
 
           if (isHTML) {
-            return caches.match("./index.html");
+            return (
+              await caches.match("./index.html")
+            ) || new Response("Offline", {
+              status: 503
+            });
           }
 
           return new Response(
@@ -84,22 +94,28 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // CACHE FIRST: Images and other static files
+  // CACHE FIRST: Static files
   event.respondWith(
-    caches.match(request)
-      .then(cached => {
-        if (cached) return cached;
+    (async () => {
+      const cached = await caches.match(request);
 
-        return fetch(request).then(response => {
-          if (response.ok) {
-            const copy = response.clone();
+      if (cached) return cached;
 
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy));
-          }
+      try {
+        const response = await fetch(request);
 
-          return response;
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+
+        return response;
+      } catch {
+        return new Response("File unavailable offline", {
+          status: 503
         });
-      })
+      }
+    })()
   );
 });
+
