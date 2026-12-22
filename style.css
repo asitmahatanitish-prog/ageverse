@@ -1628,3 +1628,54 @@ body {
   }
 }
 
+/* =========================================
+   AGEVERSE - DESKTOP MODE LAYOUT FIX
+   Mobile design remains unchanged
+========================================= */
+
+/* Desktop */
+@media (min-width: 761px) {
+
+  .site-footer,
+  .seo-content {
+    width: calc(100% - 250px);
+    max-width: none;
+    margin-left: 250px;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+
+  .seo-content {
+    padding: 25px clamp(20px, 5vw, 70px);
+  }
+
+  .site-footer {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+}
+
+/* Tablet */
+@media (min-width: 761px) and (max-width: 1000px) {
+
+  .site-footer,
+  .seo-content {
+    width: calc(100% - 220px);
+    margin-left: 220px;
+  }
+
+}
+
+/* Mobile - Keep existing design */
+@media (max-width: 760px) {
+
+  .site-footer,
+  .seo-content {
+    width: 100%;
+    max-width: 900px;
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+}
