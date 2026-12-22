@@ -1679,3 +1679,60 @@ body {
   }
 
 }
+
+
+/* DESKTOP SIDEBAR TOGGLE */
+.sidebar-toggle {
+  display: none;
+}
+
+@media (min-width: 769px) {
+
+  .sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-right: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    background: #192640;
+    color: #ffffff;
+    font-size: 22px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    transition:
+      width 0.3s ease,
+      min-width 0.3s ease,
+      flex-basis 0.3s ease,
+      padding 0.3s ease,
+      opacity 0.2s ease;
+  }
+
+  #appPage.sidebar-collapsed .sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    flex-basis: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow: hidden;
+    opacity: 0;
+    border: none;
+    pointer-events: none;
+  }
+
+  #appPage .main-content {
+    min-width: 0;
+    flex: 1;
+    transition: width 0.3s ease;
+  }
+
+  #appPage.sidebar-collapsed .main-content {
+    width: 100%;
+  }
+
+}
